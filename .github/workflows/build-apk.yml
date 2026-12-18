@@ -25,7 +25,7 @@ jobs:
         run: flutter pub get
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --dart-define=MOHSEN_AI_API_URL=${{ vars.MOHSEN_AI_API_URL }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
