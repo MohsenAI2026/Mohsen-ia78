@@ -204,6 +204,11 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           actions: [
             IconButton(
+              tooltip: 'تنظیم دسترسی سرور',
+              onPressed: _showAccessTokenDialog,
+              icon: const Icon(Icons.lock_outline),
+            ),
+            IconButton(
               tooltip: 'گفت‌وگوی جدید',
               onPressed: _newChat,
               icon: const Icon(Icons.add_comment_outlined),
