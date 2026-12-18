@@ -1,0 +1,3 @@
+name = "mohsen-ai-api"
+main = "backend/worker.js"
+compatibility_date = "2026-12-18"
