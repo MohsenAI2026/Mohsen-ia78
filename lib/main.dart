@@ -74,6 +74,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   AiProvider _provider = AiProvider.openai;
   bool _sending = false;
+  String _accessToken = '';
 
   Future<void> _sendMessage() async {
     final prompt = _controller.text.trim();
@@ -102,7 +103,10 @@ class _ChatScreenState extends State<ChatScreen> {
       final response = await http
           .post(
             Uri.parse('${apiUrl.replaceFirst(RegExp(r'/+$'), '')}/chat'),
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+              'Content-Type': 'application/json',
+              if (_accessToken.isNotEmpty) 'Authorization': 'Bearer $_accessToken',
+            },
             body: jsonEncode({
               'provider': _provider.name,
               'message': prompt,
@@ -140,6 +144,30 @@ class _ChatScreenState extends State<ChatScreen> {
         );
       }
     });
+  }
+
+  Future<void> _showAccessTokenDialog() async {
+    final tokenController = TextEditingController(text: _accessToken);
+    final token = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('دسترسی امن به سرور'),
+        content: TextField(
+          controller: tokenController,
+          obscureText: true,
+          decoration: const InputDecoration(
+            hintText: 'توکن دسترسی سرور',
+            helperText: 'این توکن را در تنظیمات امن سرور ساخته‌ایم؛ کلیدهای API را اینجا وارد نکن.',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
+          FilledButton(onPressed: () => Navigator.pop(context, tokenController.text.trim()), child: const Text('ذخیره')),
+        ],
+      ),
+    );
+    tokenController.dispose();
+    if (token != null) setState(() => _accessToken = token);
   }
 
   void _newChat() {
